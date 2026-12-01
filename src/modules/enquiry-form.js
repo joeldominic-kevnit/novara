@@ -1,0 +1,138 @@
+/**
+ * Contact enquiry form — accessible inline validation and honest states.
+ */
+import {
+  submitEnquiry,
+  enquiryMailto,
+  EnquiryNotConfiguredError,
+  ENQUIRY_EMAIL,
+} from '../lib/enquiry.js';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+const RULES = {
+  fullName: (v) => (v.trim().length < 2 ? 'Please enter your full name.' : ''),
+  email: (v) => (!v.trim() ? 'Please enter your email address.' : !EMAIL_RE.test(v.trim()) ? 'Please enter a valid email address, e.g. name@example.com.' : ''),
+  phone: (v) => {
+    const digits = v.replace(/\D/g, '');
+    if (!v.trim()) return 'Please enter a phone or WhatsApp number.';
+    if (!/^[+\d\s().-]+$/.test(v.trim()) || digits.length < 7 || digits.length > 15) return 'Please enter a valid number, including the country code if outside India/UAE.';
+    return '';
+  },
+  location: (v) => (!v ? 'Please choose a preferred location.' : ''),
+  requirement: (v) => (!v ? 'Please select a property requirement.' : ''),
+  purpose: (v) => (!v ? 'Please select the purpose of your enquiry.' : ''),
+  message: (v) => (v.length > 2000 ? 'Please keep your message under 2,000 characters.' : ''),
+  consent: (_, form) => (!form.elements.consent.checked ? 'Please confirm we may contact you about this enquiry.' : ''),
+};
+
+export function initEnquiryForm() {
+  const form = document.querySelector('[data-enquiry-form]');
+  if (!form) return;
+  const status = form.querySelector('[data-form-status]');
+  const submit = form.querySelector('[type="submit"]');
+  form.noValidate = true;
+
+  // Pre-select from links like /contact/?location=Dubai&purpose=Investment
+  const params = new URLSearchParams(location.search);
+  ['location', 'purpose', 'requirement'].forEach((name) => {
+    const value = params.get(name);
+    if (!value) return;
+    const el = form.elements[name];
+    if (el instanceof RadioNodeList) [...el].forEach((r) => { if (r.value.toLowerCase() === value.toLowerCase()) r.checked = true; });
+    else if (el) [...el.options].forEach((o) => { if (o.value.toLowerCase() === value.toLowerCase()) el.value = o.value; });
+  });
+
+  const valueOf = (name) => {
+    const el = form.elements[name];
+    if (!el) return '';
+    if (el instanceof RadioNodeList) return el.value;
+    if (el.type === 'checkbox') return el.checked ? 'yes' : '';
+    return el.value;
+  };
+
+  const fieldOf = (name) => form.querySelector(`[data-field="${name}"]`);
+
+  const validateField = (name) => {
+    const message = RULES[name]?.(valueOf(name), form) || '';
+    const field = fieldOf(name);
+    if (!field) return message;
+    const error = field.querySelector('.field__error');
+    const controls = field.querySelectorAll('input, select, textarea');
+    if (message) {
+      field.setAttribute('data-invalid', '');
+      controls.forEach((c) => c.setAttribute('aria-invalid', 'true'));
+    } else {
+      field.removeAttribute('data-invalid');
+      controls.forEach((c) => c.removeAttribute('aria-invalid'));
+    }
+    if (error) error.textContent = message;
+    return message;
+  };
+
+  // Validate on leave; re-validate live once a field has shown an error.
+  Object.keys(RULES).forEach((name) => {
+    const field = fieldOf(name);
+    if (!field) return;
+    field.addEventListener('focusout', (e) => {
+      if (field.contains(e.relatedTarget)) return;
+      if (valueOf(name) || field.hasAttribute('data-invalid')) validateField(name);
+    });
+    field.addEventListener('input', () => field.hasAttribute('data-invalid') && validateField(name));
+    field.addEventListener('change', () => field.hasAttribute('data-invalid') && validateField(name));
+  });
+
+  const showStatus = (kind, html) => {
+    status.className = `form__status form__status--${kind}`;
+    status.innerHTML = html;
+    status.hidden = false;
+    status.focus({ preventScroll: true });
+    status.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    status.hidden = true;
+
+    // Honeypot: real visitors never fill this.
+    if (form.elements.website?.value) return;
+
+    const invalid = Object.keys(RULES).filter((name) => validateField(name));
+    if (invalid.length) {
+      const first = fieldOf(invalid[0])?.querySelector('input, select, textarea');
+      first?.focus();
+      showStatus('error', `<strong>Please review the highlighted ${invalid.length === 1 ? 'field' : 'fields'}.</strong>${invalid.length} ${invalid.length === 1 ? 'item needs' : 'items need'} your attention before we can continue.`);
+      first?.focus();
+      return;
+    }
+
+    const data = Object.fromEntries(
+      ['fullName', 'email', 'phone', 'location', 'requirement', 'budget', 'purpose', 'message'].map((n) => [n, valueOf(n).trim()]),
+    );
+
+    submit.setAttribute('aria-busy', 'true');
+    const label = submit.querySelector('[data-label]');
+    const original = label.textContent;
+    label.textContent = 'Sending…';
+
+    try {
+      await submitEnquiry(data);
+      form.reset();
+      showStatus('success', `<strong>Thank you, ${escapeHtml(data.fullName.split(' ')[0])}.</strong>Your consultation request has been received. A member of the Novara team will be in touch using the details you provided.`);
+    } catch (err) {
+      if (err instanceof EnquiryNotConfiguredError) {
+        showStatus('info', `<strong>Your enquiry is ready to send.</strong>Online submissions are not connected yet, so nothing has been sent. Please <a href="${enquiryMailto(data)}">open it in your email app</a> to send it to ${ENQUIRY_EMAIL}, or email us directly.`);
+      } else {
+        console.error(err);
+        showStatus('error', `<strong>We couldn’t send your enquiry.</strong>Please try again in a moment, or email us at <a href="mailto:${ENQUIRY_EMAIL}">${ENQUIRY_EMAIL}</a>.`);
+      }
+    } finally {
+      submit.removeAttribute('aria-busy');
+      label.textContent = original;
+    }
+  });
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}

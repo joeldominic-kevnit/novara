@@ -1,0 +1,28 @@
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#172A27" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:site_name" content="Novara Real Estate" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="%VITE_SITE_URL%/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      document.documentElement.classList.replace('no-js', 'js');
+      /* A page reload always returns the visitor to the entrance: inner pages
+         redirect to the homepage intro; the homepage replays it (see index.html). */
+      window.__novaraReload = (function () {
+        try {
+          var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+          var reload = nav ? nav.type === 'reload' : !!(performance.navigation && performance.navigation.type === 1);
+          if (reload && location.pathname !== '/' && location.pathname !== '/index.html') {
+            location.replace('/?replay=1');
+          }
+          return reload;
+        } catch (e) { return false; }
+      })();
+    </script>

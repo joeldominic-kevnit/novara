@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" role="img" aria-label="Novara Real Estate">
+<g transform="translate(0,4)">
+<polygon points="6,20 14,15 14,52 6,52" fill="#172A27"/>
+<polygon points="34,12 38,9.5 38,6.5 42,4 42,52 34,52" fill="#172A27"/>
+<polygon points="14,15 19.5,15 34,45 34,52 28.5,52 14,22" fill="#C5A46D"/>
+<rect x="2" y="54.6" width="44" height="1.1" fill="#C5A46D"/>
+</g>
+<text x="64" y="38" font-family="'Cormorant Garamond', 'Cormorant', Georgia, serif" font-size="30" font-weight="500" letter-spacing="9" fill="#172A27">NOVARA</text>
+<text x="65" y="55" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="8.5" font-weight="500" letter-spacing="5.2" fill="#88857F">REAL ESTATE</text>
+</svg>

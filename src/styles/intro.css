@@ -1,0 +1,353 @@
+/* ==========================================================================
+   NOVARA — The Grand Doors (homepage cinematic intro → hero)
+   --------------------------------------------------------------------------
+   Modes (class on <html>, decided by an inline script before first paint):
+     .intro-play     first visit: pinned, scroll-scrubbed door sequence
+     .intro-static   intro already seen this session / skipped / completed
+     .intro-reduced  prefers-reduced-motion: still open-door composition
+     .no-js          JavaScript unavailable: same as static
+   ========================================================================== */
+
+.intro {
+  --ar: 1.7778; /* media aspect ratio (landscape master 16:9) */
+  --vh-l: 100vh;
+  --vh-s: 100vh;
+  --bar-gap: 0px;
+  position: relative;
+  height: var(--vh-l);
+  min-height: 520px;
+  background: #0a0d0c;
+  color: var(--ivory);
+  overflow: hidden;
+  isolation: isolate;
+}
+@supports (height: 100lvh) {
+  .intro {
+    --vh-l: 100lvh;
+    --vh-s: 100svh;
+    /* distance hidden behind mobile browser chrome when it is expanded */
+    --bar-gap: calc(100lvh - 100svh);
+  }
+}
+@media (max-aspect-ratio: 9 / 10) {
+  .intro { --ar: 0.8; } /* centre-cropped portrait master */
+}
+
+/* A box with the media's exact aspect ratio, sized like object-fit: cover.
+   Every visual layer lives inside it, so the poster, the video, the fallback
+   frames, the seam light and the final hero still always register perfectly. */
+.intro__box {
+  position: absolute;
+  left: 50%;
+  top: calc((var(--vh-l) - var(--bar-gap)) / 2);
+  /* centred on the *visible* viewport; tall enough to still cover when the
+     mobile browser chrome retracts */
+  width: max(100vw, calc((var(--vh-l) + var(--bar-gap)) * var(--ar)));
+  aspect-ratio: var(--ar);
+  translate: -50% -50%;
+}
+.intro__camera {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 48%;
+  will-change: transform;
+}
+.intro__camera > *,
+.intro__film > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.intro__camera img,
+.intro__camera video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.intro__still--open { display: none; }
+.intro__frames img { position: absolute; inset: 0; opacity: 0; }
+.intro__frames img:first-child { opacity: 1; }
+
+.intro__video { opacity: 0; transition: opacity 0.4s linear; background: transparent; }
+.intro__video.is-ready { opacity: 1; }
+
+/* Golden light gathering at the door seam (anticipation, stage 1–2). */
+.intro__seam {
+  pointer-events: none;
+  opacity: 0;
+}
+.intro__seam::before,
+.intro__seam::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 12%;
+  bottom: 18%;
+  translate: -50% 0;
+}
+.intro__seam::before {
+  width: 2px;
+  background: linear-gradient(to bottom, rgba(255, 226, 170, 0), rgba(255, 233, 190, 0.95) 22%, rgba(255, 238, 200, 1) 60%, rgba(255, 226, 170, 0.2));
+  filter: blur(0.4px);
+}
+.intro__seam::after {
+  width: 22%;
+  background: radial-gradient(closest-side, rgba(255, 214, 150, 0.28), rgba(255, 214, 150, 0));
+  mix-blend-mode: screen;
+}
+
+/* Edge vignette — keeps the frame cinematic and the eye on the seam. */
+.intro__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 46%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+/* Shade that lets the hero copy sit on the aerial skyline. */
+.intro__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to top, rgba(15, 29, 27, 0.9) 0%, rgba(15, 29, 27, 0.55) 34%, rgba(15, 29, 27, 0) 64%),
+    linear-gradient(100deg, rgba(15, 29, 27, 0.72) 0%, rgba(15, 29, 27, 0.25) 42%, rgba(15, 29, 27, 0) 62%),
+    linear-gradient(to bottom, rgba(15, 29, 27, 0.45), rgba(15, 29, 27, 0) 22%);
+}
+
+/* ------------------------------------------------ door-stage chrome ---- */
+.intro__brand {
+  position: absolute;
+  top: clamp(22px, 4vh, 40px);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--ivory);
+  pointer-events: none;
+}
+.intro__brand .brand__mark { width: 22px; height: 26px; }
+.intro__brand span {
+  font-family: var(--brand-serif);
+  font-size: 0.92rem;
+  letter-spacing: 0.52em;
+  margin-right: -0.52em;
+  color: rgba(243, 240, 233, 0.88);
+}
+
+.intro__skip {
+  position: absolute;
+  top: clamp(22px, 4vh, 40px);
+  right: var(--gutter);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: rgba(243, 240, 233, 0.75);
+  transition: color 0.3s;
+}
+.intro__skip:hover, .intro__skip:focus-visible { color: var(--ivory); }
+.intro__skip .icon { width: 16px; height: 16px; color: var(--gold); }
+
+.intro__cue {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--bar-gap) + clamp(22px, 4.5vh, 44px));
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: rgba(243, 240, 233, 0.82);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.intro__cue i {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 46px;
+  background: rgba(243, 240, 233, 0.22);
+  overflow: hidden;
+}
+.intro__cue i::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 46%;
+  background: var(--gold);
+  animation: cue-drop 2.2s var(--ease-in-out) infinite;
+}
+@keyframes cue-drop {
+  0% { transform: translateY(-100%); }
+  70%, 100% { transform: translateY(220%); }
+}
+
+.intro__loading {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 2px;
+  width: 100%;
+  background: var(--gold);
+  transform-origin: left;
+  transform: scaleX(var(--load, 0));
+  opacity: 0.85;
+  transition: transform 0.3s linear, opacity 0.6s 0.2s;
+}
+.intro__loading.is-done { opacity: 0; }
+
+/* ------------------------------------------------------------- hero ---- */
+.hero__content {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--bar-gap) + clamp(44px, 9vh, 112px));
+  z-index: 2;
+}
+.hero__inner { display: grid; gap: clamp(20px, 2.8vh, 32px); max-width: 1060px; }
+.hero__kicker {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--gold);
+}
+.hero__kicker::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+.hero__title { color: var(--ivory); }
+.hero__title .line { display: block; overflow: hidden; padding-bottom: 0.06em; }
+.hero__title .line > span { display: inline-block; }
+.hero__copy {
+  max-width: 56ch;
+  font-size: clamp(1.02rem, 0.92rem + 0.35vw, 1.2rem);
+  line-height: 1.75;
+  color: rgba(243, 240, 233, 0.84);
+}
+.hero__scroll {
+  position: absolute;
+  right: var(--gutter);
+  bottom: calc(var(--bar-gap) + clamp(44px, 9vh, 112px));
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  writing-mode: vertical-rl;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(243, 240, 233, 0.7);
+}
+.hero__scroll::after { content: ''; width: 1px; height: 56px; background: var(--gold); }
+
+@media (max-width: 760px) {
+  .hero__copy { font-size: 0.95rem; line-height: 1.65; }
+  .hero__scroll { display: none; }
+  .hero__inner .btn-row .btn { flex: 1 1 100%; }
+}
+@media (max-height: 640px) and (min-aspect-ratio: 1 / 1) {
+  /* short landscape screens (phones turned sideways) */
+  .hero__copy { display: none; }
+  .hero__scroll { display: none; }
+}
+
+/* ============================================================ MODES ==== */
+
+/* Play: closed doors first; hero copy, shade and header wait for stage 5. */
+.intro-play .intro__shade { opacity: 0; }
+.intro-play .hero__content,
+.intro-play .hero__scroll { opacity: 0; visibility: hidden; }
+.intro-play .site-header:not(.is-revealed) {
+  opacity: 0;
+  transform: translateY(-24px);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* Static / reduced / no-js: settle straight on the final composition. */
+.intro-static .intro__film,
+.intro-static .intro__vignette,
+.intro-static .intro__video,
+.intro-static .intro__poster,
+.intro-static .intro__frames,
+.intro-static .intro__seam,
+.intro-static .intro__brand,
+.intro-static .intro__skip,
+.intro-static .intro__cue,
+.intro-static .intro__loading,
+.intro-reduced .intro__film,
+.intro-reduced .intro__vignette,
+.intro-reduced .intro__video,
+.intro-reduced .intro__poster,
+.intro-reduced .intro__frames,
+.intro-reduced .intro__seam,
+.intro-reduced .intro__brand,
+.intro-reduced .intro__skip,
+.intro-reduced .intro__cue,
+.intro-reduced .intro__loading,
+.no-js .intro__film,
+.no-js .intro__vignette,
+.no-js .intro__video,
+.no-js .intro__poster,
+.no-js .intro__frames,
+.no-js .intro__seam,
+.no-js .intro__brand,
+.no-js .intro__skip,
+.no-js .intro__cue,
+.no-js .intro__loading { display: none; }
+
+/* Reduced motion: the doors stand open, framing Dubai — a still composition. */
+.intro-reduced .intro__still--aerial { display: none; }
+.intro-reduced .intro__still--open { display: block; }
+
+/* ------------------------------------------------- small screens ---- */
+@media (max-width: 600px) {
+  .intro__brand { left: var(--gutter); translate: 0 0; align-items: flex-start; }
+  .intro__brand span { font-size: 0.8rem; }
+  .hero__kicker { font-size: 0.75rem; }
+}
+@media (max-aspect-ratio: 9 / 10) {
+  .intro__shade {
+    background:
+      linear-gradient(to top, rgba(15, 29, 27, 0.94) 0%, rgba(15, 29, 27, 0.78) 40%, rgba(15, 29, 27, 0.35) 62%, rgba(15, 29, 27, 0) 80%),
+      linear-gradient(to bottom, rgba(15, 29, 27, 0.5), rgba(15, 29, 27, 0) 18%);
+  }
+}
+
+/* Kicker sits over open sky — lift it slightly for legibility. */
+.hero__kicker { color: #dcc395; text-shadow: 0 1px 12px rgba(15, 29, 27, 0.55); }
+@media (max-aspect-ratio: 9 / 10) {
+  .hero__kicker { color: var(--ivory); }
+}
+
+/* ------------------------------------------- play-once interaction ---- */
+/* Page scrolling is held on the doors until the film has landed. */
+html.intro-locked,
+html.intro-locked body { overflow: hidden; overscroll-behavior: none; }
+.intro-play .intro { cursor: pointer; }
+.intro-play .intro .site-header, .intro-play .intro button { cursor: pointer; }
+
+.intro__cue {
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 12px 16px 0;
+  font-family: var(--sans);
+  font-weight: 400;
+  transition: color 0.3s;
+}
+.intro__cue:hover, .intro__cue:focus-visible { color: var(--ivory); }
+.intro__cue:hover i::after { background: var(--ivory); }

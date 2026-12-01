@@ -1,0 +1,8 @@
+@import '@fontsource/cormorant-garamond/500.css';
+@import '@fontsource-variable/figtree';
+
+@import './base.css';
+@import './components.css';
+@import './intro.css';
+@import './home.css';
+@import './pages.css';
