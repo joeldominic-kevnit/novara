@@ -1,0 +1,11 @@
+# Binary assets: never convert line endings (would corrupt PDFs on Windows checkouts).
+*.pdf  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.webp binary
+*.gif  binary
+*.ico  binary
+*.mp4  binary
+*.woff binary
+*.woff2 binary
