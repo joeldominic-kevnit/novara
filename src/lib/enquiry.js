@@ -12,6 +12,8 @@
  * never pretends a submission was delivered.
  * ───────────────────────────────────────────────────────────────────────────
  */
+import { t, LANG } from './i18n.js';
+
 export const ENQUIRY_EMAIL = 'novararealestateholding@gmail.com';
 const ENDPOINT = (import.meta.env.VITE_ENQUIRY_ENDPOINT || '').trim();
 
@@ -24,28 +26,33 @@ export async function submitEnquiry(data) {
   const res = await fetch(ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ ...data, source: 'novara-website', submittedAt: new Date().toISOString() }),
+    body: JSON.stringify({ ...data, language: LANG, source: 'novara-website', submittedAt: new Date().toISOString() }),
   });
   if (!res.ok) throw new Error(`Enquiry endpoint responded ${res.status}`);
   return true;
 }
 
+// Field values stay in English (they come from the form options), so the team
+// always receives consistent data; only the labels follow the page language.
 const LABELS = {
-  fullName: 'Full name',
-  email: 'Email',
-  phone: 'Phone / WhatsApp',
-  location: 'Preferred location',
-  requirement: 'Property requirement',
-  budget: 'Budget range',
-  purpose: 'Purpose',
-  message: 'Message',
+  fullName: t('Full name', 'الاسم الكامل'),
+  email: t('Email', 'البريد الإلكتروني'),
+  phone: t('Phone / WhatsApp', 'الهاتف / واتساب'),
+  location: t('Preferred location', 'الموقع المفضل'),
+  requirement: t('Property requirement', 'نوع العقار المطلوب'),
+  budget: t('Budget range', 'الميزانية'),
+  purpose: t('Purpose', 'الغرض'),
+  message: t('Message', 'الرسالة'),
 };
 
 export function enquiryMailto(data) {
   const lines = Object.entries(LABELS)
     .filter(([key]) => data[key])
     .map(([key, label]) => `${label}: ${data[key]}`);
-  const subject = `Property enquiry — ${data.location || 'Dubai / Bangalore'} — ${data.fullName}`;
-  const body = `Hello Novara Real Estate,\n\nI would like to request a consultation.\n\n${lines.join('\n')}\n`;
+  const subject = `${t('Property enquiry', 'استفسار عقاري')} — ${data.location || 'Dubai / Bangalore / South Africa'} — ${data.fullName}`;
+  const body = t(
+    `Hello Novara Real Estate,\n\nI would like to request a consultation.\n\n${lines.join('\n')}\n`,
+    `مرحبًا نوفارا العقارية،\n\nأود طلب استشارة.\n\n${lines.join('\n')}\n`,
+  );
   return `mailto:${ENQUIRY_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }

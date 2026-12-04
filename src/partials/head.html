@@ -11,16 +11,29 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" hreflang="en" href="%VITE_SITE_URL%%LANG_EN_URL%" />
+    <link rel="alternate" hreflang="ar" href="%VITE_SITE_URL%%LANG_AR_URL%" />
+    <link rel="alternate" hreflang="x-default" href="%VITE_SITE_URL%%LANG_EN_URL%" />
     <script>
       document.documentElement.classList.replace('no-js', 'js');
       /* A page reload always returns the visitor to the entrance: inner pages
-         redirect to the homepage intro; the homepage replays it (see index.html). */
+         redirect to the homepage intro of their language; the homepage replays
+         it (see index.html). English is the default; a visitor who chose Arabic
+         with the header switch is taken to the Arabic edition on later visits. */
       window.__novaraReload = (function () {
         try {
+          var isAr = /^\/ar(\/|$)/.test(location.pathname);
+          try {
+            if (!isAr && localStorage.getItem('novara-lang') === 'ar') {
+              location.replace('%LANG_AR_URL%' + location.search + location.hash);
+              return false;
+            }
+          } catch (e) {}
+          var home = isAr ? '/ar/' : '/';
           var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
           var reload = nav ? nav.type === 'reload' : !!(performance.navigation && performance.navigation.type === 1);
-          if (reload && location.pathname !== '/' && location.pathname !== '/index.html') {
-            location.replace('/?replay=1');
+          if (reload && location.pathname !== home && location.pathname !== home + 'index.html') {
+            location.replace(home + '?replay=1');
           }
           return reload;
         } catch (e) { return false; }

@@ -1,4 +1,10 @@
 @import '@fontsource/cormorant-garamond/500.css';
+@import '@fontsource/cormorant-garamond/500-italic.css';
+/* Arabic edition (/ar/): only downloaded when Arabic text is on the page. */
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/500.css';
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
+@import '@fontsource/ibm-plex-sans-arabic/700.css';
 @import '@fontsource-variable/figtree';
 
 @import './base.css';
@@ -6,3 +12,5 @@
 @import './intro.css';
 @import './home.css';
 @import './pages.css';
+@import './assistant.css';
+@import './rtl.css';

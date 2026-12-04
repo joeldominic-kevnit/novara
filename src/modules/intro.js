@@ -26,6 +26,7 @@
  */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { t } from '../lib/i18n.js';
 
 const STORAGE_KEY = 'novara:intro';
 const BASE = '/assets/novara/intro/';
@@ -214,7 +215,7 @@ export function initIntro() {
     if (ready) play();
     else if (cueLabel) {
       // Film still downloading: acknowledge the intent, start as soon as ready.
-      cueLabel.textContent = 'Opening…';
+      cueLabel.textContent = t('Opening…', 'جارٍ الفتح…');
       gsap.to(cue, { autoAlpha: 1, y: 0, duration: 0.4, delay: 0.5 });
     }
   }

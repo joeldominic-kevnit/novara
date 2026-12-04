@@ -119,11 +119,12 @@ if (existsSync(SRC_PHOTOS)) {
   for (const file of readdirSync(SRC_PHOTOS)) {
     if (!/\.(jpe?g|png|webp)$/i.test(file)) continue;
     const name = basename(file, extname(file));
-    for (const w of [800, 1600]) {
+    // 2400w serves full-width heroes on large and high-density screens.
+    for (const w of [800, 1600, 2400]) {
       const out = join(OUT_PHOTOS, `${name}-${w}.webp`);
       await sharp(join(SRC_PHOTOS, file))
         .resize({ width: w, withoutEnlargement: true })
-        .webp({ quality: w > 1000 ? 76 : 72 })
+        .webp({ quality: w > 2000 ? 80 : w > 1000 ? 76 : 72 })
         .toFile(out);
       if (w === 1600) {
         const m = await sharp(out).metadata();

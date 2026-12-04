@@ -2,6 +2,8 @@
  * Header: transparent over the opening imagery, refined solid bar once the
  * first section has scrolled away. Plus the accessible mobile drawer.
  */
+import { t } from '../lib/i18n.js';
+
 export function initHeader() {
   const header = document.querySelector('[data-header]');
   if (!header) return;
@@ -34,7 +36,7 @@ export function initHeader() {
 
   const setOpen = (open) => {
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.querySelector('.sr-only').textContent = open ? 'Close menu' : 'Menu';
+    toggle.querySelector('.sr-only').textContent = open ? t('Close menu', 'إغلاق القائمة') : t('Menu', 'القائمة');
     drawer.classList.toggle('is-open', open);
     document.body.classList.toggle('nav-open', open);
     if (open) {

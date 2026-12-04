@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <title>Contact Us – Let’s Talk About Your Next Property | Novara Real Estate</title>
-    <meta name="description" content="Contact Novara Real Estate to request a property consultation for Dubai or Bangalore. Email novararealestateholding@gmail.com or visit our Koramangala, Bangalore office." />
+    <meta name="description" content="Contact Novara Real Estate to request a property consultation for Dubai, Bangalore or South Africa. Email novararealestateholding@gmail.com or visit our offices in Koramangala, Bangalore and Sandton, Johannesburg." />
     <link rel="canonical" href="%VITE_SITE_URL%/contact/" />
     <meta property="og:title" content="Contact Novara Real Estate" />
-    <meta property="og:description" content="Request a consultation about property in Dubai or Bangalore." />
+    <meta property="og:description" content="Request a consultation about property in Dubai, Bangalore or South Africa." />
     <meta property="og:url" content="%VITE_SITE_URL%/contact/" />
     <!-- @include head -->
     <link rel="stylesheet" href="/src/styles/main.css" />
@@ -20,7 +20,7 @@
           <div class="page-hero__content">
             <nav class="breadcrumb" aria-label="Breadcrumb" data-hero-in><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Contact Us</span></nav>
             <h1 class="h1" id="page-title" data-hero-in>Let’s Talk About <em>Your Next Property.</em></h1>
-            <p class="lead" data-hero-in>Whether you are exploring Dubai, Bangalore or both, tell us a little about what you are looking for and we will arrange a consultation.</p>
+            <p class="lead" data-hero-in>Whether you are exploring Dubai, Bangalore, South Africa or more than one market, tell us a little about what you are looking for and we will arrange a consultation.</p>
           </div>
         </div>
       </section>
@@ -43,7 +43,11 @@
               </div>
               <div class="contact-block">
                 <p class="label" style="color: var(--gold-600)">Dubai Office</p>
-                <address>Dubai, NOVARA HUB REALESTATE L.L.C ONTARIO TOWER - C Business Bay, Dubai.</address>
+                <address>Novara Hub Realestate LLC,<br />Ontario Tower C-1802,<br />Business Bay, Dubai,<br />United Arab Emirates.</address>
+              </div>
+              <div class="contact-block">
+                <p class="label" style="color: var(--gold-600)">South Africa Office</p>
+                <address>14 Eglin Road,<br />Sunninghill, Sandton,<br />Johannesburg 2191,<br />South Africa.</address>
               </div>
             </aside>
 
@@ -60,7 +64,7 @@
               </div>
               <div class="field" data-field="phone">
                 <label for="f-phone">Phone / WhatsApp <span class="req" aria-hidden="true">*</span></label>
-                <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+971 or +91 …" required aria-describedby="e-phone" />
+                <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+971, +91 or +27 …" required aria-describedby="e-phone" />
                 <p class="field__error" id="e-phone" aria-live="polite"></p>
               </div>
               <fieldset class="field" data-field="location" aria-describedby="e-location">
@@ -68,6 +72,7 @@
                 <div class="choice-row">
                   <label class="choice"><input type="radio" name="location" value="Dubai" required /><span>Dubai</span></label>
                   <label class="choice"><input type="radio" name="location" value="Bangalore" /><span>Bangalore</span></label>
+                  <label class="choice"><input type="radio" name="location" value="South Africa" /><span>South Africa</span></label>
                 </div>
                 <p class="field__error" id="e-location" aria-live="polite"></p>
               </fieldset>
@@ -75,13 +80,13 @@
                 <label for="f-req">Property Requirement <span class="req" aria-hidden="true">*</span></label>
                 <select id="f-req" name="requirement" required aria-describedby="e-req">
                   <option value="">Select a property type</option>
-                  <option>Apartment</option>
-                  <option>Villa / Townhouse</option>
-                  <option>Luxury Residence</option>
-                  <option>Off-Plan Property</option>
-                  <option>Plot / Land</option>
-                  <option>Commercial Property</option>
-                  <option>Not sure yet</option>
+                  <option value="Apartment">Apartment</option>
+                  <option value="Villa / Townhouse">Villa / Townhouse</option>
+                  <option value="Luxury Residence">Luxury Residence</option>
+                  <option value="Off-Plan Property">Off-Plan Property</option>
+                  <option value="Plot / Land">Plot / Land</option>
+                  <option value="Commercial Property">Commercial Property</option>
+                  <option value="Not sure yet">Not sure yet</option>
                 </select>
                 <p class="field__error" id="e-req" aria-live="polite"></p>
               </div>
@@ -89,12 +94,12 @@
                 <label for="f-budget">Budget Range</label>
                 <select id="f-budget" name="budget">
                   <option value="">Select a range (optional)</option>
-                  <option>Under USD 250,000</option>
-                  <option>USD 250,000 – 500,000</option>
-                  <option>USD 500,000 – 1,000,000</option>
-                  <option>USD 1,000,000 – 3,000,000</option>
-                  <option>Above USD 3,000,000</option>
-                  <option>Prefer to discuss</option>
+                  <option value="Under USD 250,000">Under USD 250,000</option>
+                  <option value="USD 250,000 – 500,000">USD 250,000 – 500,000</option>
+                  <option value="USD 500,000 – 1,000,000">USD 500,000 – 1,000,000</option>
+                  <option value="USD 1,000,000 – 3,000,000">USD 1,000,000 – 3,000,000</option>
+                  <option value="Above USD 3,000,000">Above USD 3,000,000</option>
+                  <option value="Prefer to discuss">Prefer to discuss</option>
                 </select>
               </div>
               <fieldset class="field form__full" data-field="purpose" aria-describedby="e-purpose">

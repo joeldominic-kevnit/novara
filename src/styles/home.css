@@ -33,7 +33,7 @@
 /* ---------------------------------------------------------- markets ---- */
 .markets__grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(16px, 2vw, 28px);
 }
 .market-card { min-height: clamp(600px, 78vh, 820px); }
@@ -55,8 +55,13 @@
 .market-card .link-arrow { margin-top: 10px; justify-self: start; position: static; }
 .market-card .link-arrow::after { content: ''; position: absolute; inset: 0; z-index: 1; }
 .market-card__desc { max-width: 52ch; }
+@media (max-width: 1200px) {
+  .markets__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .markets__grid > :last-child:nth-child(odd) { grid-column: 1 / -1; min-height: clamp(520px, 64vh, 680px); }
+}
 @media (max-width: 900px) {
   .markets__grid { grid-template-columns: 1fr; }
+  .markets__grid > :last-child:nth-child(odd) { grid-column: auto; min-height: clamp(560px, 92svh, 720px); }
   .market-card { min-height: clamp(560px, 92svh, 720px); }
 }
 

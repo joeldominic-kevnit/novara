@@ -1,0 +1,88 @@
+/* ================================================================
+   Arabic edition — typography + right-to-left mirroring
+   Applies to pages under /ar/ (<html lang="ar" dir="rtl">).
+   Flex and grid layouts mirror automatically; these rules fix the
+   places that use physical left/right positioning.
+   ================================================================ */
+
+/* ------------------------------------------------------- typography ---- */
+html[lang='ar'] {
+  /* Latin words and digits keep Figtree; Arabic letters use IBM Plex Sans Arabic. */
+  --sans: 'Figtree Variable', 'IBM Plex Sans Arabic', 'Helvetica Neue', Arial, system-ui, sans-serif;
+  --display: var(--sans);
+}
+/* Letter-spacing breaks joined Arabic script: reset it everywhere except the
+   Latin logo lockup. */
+html[lang='ar'] body :not(.brand__name, .brand__desc, .brand__tagline, .intro__brand span) {
+  letter-spacing: 0 !important;
+}
+html[lang='ar'] :is(.display, .h1, .h2, .h3, .h4, h1, h2, h3, h4) { line-height: 1.28; }
+html[lang='ar'] :is(p, li, .lead, .prose) { line-height: 1.85; }
+html[lang='ar'] :is(.eyebrow, .label, .location__kind, .category-card__label, .market-card__index) { text-transform: none; }
+
+/* The logo stays a left-to-right lockup (mark beside wordmark). */
+[dir='rtl'] .brand,
+[dir='rtl'] .intro__brand { direction: ltr; }
+
+/* Direction icons point the other way. `scale` composes with any hover transform. */
+[dir='rtl'] :is(.icon--arrow-right, .icon--arrow-up-right, .icon--paper-plane-right, .icon--caret-right) { scale: -1 1; }
+[dir='rtl'] .btn:hover .btn__arrow { transform: translateX(-3px); }
+
+/* ------------------------------------------------------------ chrome ---- */
+[dir='rtl'] .skip-link { left: auto; right: 12px; }
+[dir='rtl'] .site-nav a:hover::after { transform-origin: right; }
+[dir='rtl'] .nav-toggle { margin-left: -10px; margin-right: auto; }
+[dir='rtl'] .nav-toggle span { left: auto; right: 11px; }
+[dir='rtl'] .prose ul { padding-left: 0; padding-right: 1.1em; }
+
+/* ------------------------------------------------------------- intro ---- */
+[dir='rtl'] .intro__skip { right: auto; left: var(--gutter); }
+[dir='rtl'] .hero__scroll { right: auto; left: var(--gutter); }
+@media (max-width: 600px) {
+  [dir='rtl'] .intro__brand { left: auto; right: var(--gutter); }
+}
+
+/* -------------------------------------------------------------- home ---- */
+[dir='rtl'] .about__media .frame--tall { margin-left: 0; margin-right: auto; }
+[dir='rtl'] .about__media .about__inset { left: auto; right: 0; }
+[dir='rtl'] .layer-card__chip { left: auto; right: 22px; }
+[dir='rtl'] .layer-card:hover .layer-card__plate { transform: translate(-4px, 4px); }
+[dir='rtl'] .process__track span { transform-origin: right; }
+[dir='rtl'] .process__node { left: auto; right: 0; }
+@media (max-width: 1000px) {
+  [dir='rtl'] .process__list { padding-left: 0; padding-right: 44px; }
+  [dir='rtl'] .process__track { left: auto; right: 7px; }
+  [dir='rtl'] .process__track span { transform-origin: top; }
+  [dir='rtl'] .process__node { left: auto; right: -44px; }
+}
+/* The marquee scrolls the same way; each item still reads right-to-left. */
+[dir='rtl'] .marquee { direction: ltr; }
+[dir='rtl'] .marquee__track li { direction: rtl; }
+
+/* ------------------------------------------------------------- pages ---- */
+[dir='rtl'] .value-row:hover { padding-left: 0; padding-right: 12px; }
+[dir='rtl'] .value-row { transition-property: padding-right; }
+[dir='rtl'] .field .req { margin-left: 0; margin-right: 2px; }
+[dir='rtl'] .field select { background-position: left 14px center; padding-right: 16px; padding-left: 36px; }
+/* Email addresses and phone numbers read left-to-right. */
+[dir='rtl'] .contact-block .email { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+[dir='rtl'] .field :is(input[type='tel'], input[type='email']) { direction: ltr; text-align: right; }
+[dir='rtl'] .field :is(input[type='tel'], input[type='email'])::placeholder { direction: rtl; }
+
+/* ------------------------------------------------ floating dock + chat ---- */
+/* align-items: flex-end already means the outer (left) edge in RTL. */
+[dir='rtl'] .float-dock { right: auto; left: clamp(16px, 2.4vw, 32px); }
+[dir='rtl'] .float-guide { padding: 0 16px 0 22px; }
+[dir='rtl'] .assistant { right: auto; left: clamp(16px, 2.4vw, 32px); transform-origin: bottom left; }
+[dir='rtl'] .assistant__head { padding: 14px var(--pad) 14px 12px; }
+[dir='rtl'] .assistant-msg--bot { border-bottom-left-radius: 16px; border-bottom-right-radius: 5px; }
+[dir='rtl'] .assistant-msg--user { border-bottom-right-radius: 16px; border-bottom-left-radius: 5px; }
+[dir='rtl'] .assistant-chip { text-align: right; }
+[dir='rtl'] .assistant-link::after { content: '←'; }
+@media (max-width: 560px) {
+  [dir='rtl'] .float-guide { padding: 0 12px 0 16px; }
+  [dir='rtl'] .assistant { left: 0; }
+}
+@media (max-width: 1199px) {
+  [dir='rtl'] .site-header__inner > .lang-switch + .site-header__cta + .nav-toggle { margin-left: -10px; margin-right: 0; }
+}

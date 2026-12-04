@@ -65,10 +65,14 @@
 .link-arrow--gold { color: var(--gold-600); }
 
 /* ------------------------------------------------------------- brand ---- */
+/* Lockup: [mark | NOVARA / REAL ESTATE] on top, tagline spanning both below. */
 .brand {
-  display: inline-flex;
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  justify-self: start;
   align-items: center;
-  gap: 14px;
+  column-gap: 14px;
   color: var(--ivory);
 }
 .brand__mark { width: 30px; height: 35px; flex: none; }
@@ -87,6 +91,23 @@
   font-size: 0.52rem;
   font-weight: 500;
   letter-spacing: 0.52em;
+  color: var(--gold);
+}
+/* Spans the full lockup — mark's left edge to the last letter of NOVARA —
+   without widening it (width 0 / min-width 100%), justified to both edges. */
+.brand__tagline {
+  grid-column: 1 / -1;
+  width: 0;
+  min-width: 100%;
+  margin-top: 9px;
+  font-family: var(--brand-serif);
+  font-size: 0.84rem;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  text-align: justify;
+  text-align-last: justify;
   color: var(--gold);
 }
 
@@ -131,7 +152,8 @@
 .site-header.is-solid .site-nav a:hover,
 .site-header.is-solid .site-nav a[aria-current='page'] { color: var(--green); }
 .site-header.is-solid .brand { color: var(--green); }
-.site-header.is-solid .brand__desc { color: var(--gold-600); }
+.site-header.is-solid .brand__desc,
+.site-header.is-solid .brand__tagline { color: var(--gold-600); }
 .site-header.is-solid::before { opacity: 0; }
 @media (min-width: 761px) {
   .site-header.is-solid { --header-h: 72px; }
@@ -440,7 +462,6 @@ body.nav-open .site-header::before { opacity: 0; }
   border-bottom: 1px solid var(--hairline-light);
 }
 .site-footer__brand { display: grid; gap: 22px; align-content: start; }
-.site-footer__tagline { font-family: var(--display); font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.4rem); font-weight: 600; letter-spacing: -0.035em; color: var(--ivory); line-height: 1.1; max-width: 16ch; }
 .site-footer__brand p { max-width: 40ch; }
 .site-footer h2 {
   font-family: var(--sans);
@@ -464,6 +485,8 @@ body.nav-open .site-header::before { opacity: 0; }
   align-items: center;
   gap: 16px 32px;
   padding-top: 28px;
+  /* clear the floating "Why Invest in Dubai" button at the end of the page */
+  padding-bottom: calc(52px + 12px + 56px + clamp(16px, 2.4vw, 32px));
   font-size: 0.8rem;
   color: rgba(243, 240, 233, 0.5);
 }
@@ -495,4 +518,91 @@ body.nav-open .site-header::before { opacity: 0; }
   .js .reveal-clip { clip-path: none; }
   .js .reveal-clip img { transform: none; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* ----------------------------------------- floating dock (guide + chat) ---- */
+/* "Why Invest in Dubai" brochure + assistant launcher, fixed on every page,
+   below the mobile menu (z 99) and hidden while the homepage intro plays. */
+.float-dock {
+  position: fixed;
+  right: clamp(16px, 2.4vw, 32px);
+  bottom: clamp(16px, 2.4vw, 32px);
+  z-index: 98;
+  display: flex;
+  /* chat launcher (last in the markup) stacked above the PDF button */
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 12px;
+  transition: opacity 0.5s ease, visibility 0.5s;
+}
+.intro-play .float-dock { opacity: 0; visibility: hidden; pointer-events: none; }
+.float-guide {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 22px 0 16px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--green);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: 0 10px 30px -8px rgba(13, 26, 24, 0.45), 0 0 0 1px rgba(23, 42, 39, 0.08);
+  transition: transform 0.35s var(--ease-out), background-color 0.25s ease, box-shadow 0.35s ease;
+}
+.float-guide .icon { width: 24px; height: 24px; flex: none; }
+.float-guide .icon-tone { fill: var(--ivory); opacity: 0.55; }
+.float-guide:hover { background: #d6b882; transform: translateY(-3px); box-shadow: 0 16px 36px -10px rgba(13, 26, 24, 0.55), 0 0 0 1px rgba(23, 42, 39, 0.08); }
+.float-guide:focus-visible { outline: 2px solid var(--ivory); outline-offset: 3px; }
+@media (max-width: 560px) {
+  .float-dock { gap: 10px; }
+  .float-guide { min-height: 46px; padding: 0 16px 0 12px; font-size: 0.84rem; gap: 8px; }
+  .float-guide .icon { width: 21px; height: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .float-guide, .float-guide:hover { transition: none; transform: none; }
+}
+
+/* --------------------------------------------------- language switch ---- */
+/* "العربية" on English pages, "English" on Arabic pages (header + mobile menu). */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgba(243, 240, 233, 0.35);
+  border-radius: 999px;
+  color: var(--ivory);
+  font-family: 'IBM Plex Sans Arabic', var(--sans);
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+.lang-switch[lang='en'] { font-family: var(--sans); }
+.lang-switch .icon { width: 17px; height: 17px; }
+.lang-switch:hover { background: rgba(243, 240, 233, 0.12); border-color: rgba(243, 240, 233, 0.6); }
+.lang-switch:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.site-header.is-solid .lang-switch { color: var(--green); border-color: rgba(23, 42, 39, 0.25); }
+.site-header.is-solid .lang-switch:hover { background: rgba(23, 42, 39, 0.06); border-color: rgba(23, 42, 39, 0.5); }
+body.nav-open .site-header .lang-switch { color: var(--ivory); border-color: rgba(243, 240, 233, 0.35); }
+.lang-switch--block { justify-self: start; min-height: 44px; padding: 0 18px; font-size: 1rem; }
+/* Below the desktop nav breakpoint: switch sits next to the menu button. */
+@media (max-width: 1199px) {
+  .site-header__inner > .lang-switch { margin-inline-start: auto; }
+  .site-header__inner > .lang-switch + .site-header__cta + .nav-toggle { margin-left: 0; }
+}
+@media (max-width: 420px) {
+  .site-header__inner > .lang-switch { padding: 0 11px; }
+  .site-header__inner > .lang-switch span:not(.sr-only) { font-size: 0.82rem; }
+}
+.site-header__inner > .brand { flex: none; }
+/* 1200–1399px: the full nav, language switch and CTA share a tight row. */
+@media (min-width: 1200px) and (max-width: 1399px) {
+  .site-header__inner { gap: 18px; }
+  .site-nav ul { gap: 16px; }
+  .site-header__inner > .lang-switch { padding: 0 10px; }
 }

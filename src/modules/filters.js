@@ -4,6 +4,7 @@
  *   items: <article data-tags="dubai residential">
  */
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { t } from '../lib/i18n.js';
 
 export function initFilters() {
   document.querySelectorAll('[data-filter]').forEach((bar) => {
@@ -24,7 +25,7 @@ export function initFilters() {
         }
       });
       bar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === value)));
-      if (status) status.textContent = `${shown} ${shown === 1 ? 'item' : 'items'} shown`;
+      if (status) status.textContent = t(`${shown} ${shown === 1 ? 'item' : 'items'} shown`, `عدد العناصر المعروضة: ${shown}`);
       ScrollTrigger.refresh();
     };
 

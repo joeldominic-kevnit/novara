@@ -21,6 +21,24 @@ const hasIntro = !!document.querySelector('[data-intro]');
 async function boot() {
   initHeader();
 
+  // Remember the visitor's language choice (read by the inline script in <head>).
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest?.('[data-lang-switch]');
+    if (!link) return;
+    try { localStorage.setItem('novara-lang', link.dataset.langSwitch); } catch { /* private mode */ }
+  });
+
+  // Guided assistant: code loads on first open, so pages stay light.
+  const assistantToggle = document.querySelector('[data-assistant-toggle]');
+  assistantToggle?.addEventListener(
+    'click',
+    async () => {
+      const { openAssistant } = await import('./modules/assistant.js');
+      openAssistant();
+    },
+    { once: true },
+  );
+
   if (hasIntro) {
     try {
       const { initIntro } = await import('./modules/intro.js');
